@@ -15,6 +15,18 @@ class Cases(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout.strip(), expected)
 
+    def test_help(self):
+        for flag in ("-h", "--help"):
+            with self.subTest(flag=flag):
+                result = subprocess.run(
+                    [sys.executable, SCRIPT, flag], input="invalid input",
+                    capture_output=True, text=True, timeout=5,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(f"Usage: python3 {SCRIPT.name}", result.stdout)
+                self.assertIn("Example:", result.stdout)
+                self.assertEqual(result.stderr, "")
+
     def test_examples(self):
         self.check(['1'], '1024\ta b\n8\tz', '1.00 MiB  a b')
         self.check(['0'], '', None)
