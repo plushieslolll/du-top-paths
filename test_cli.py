@@ -1,3 +1,4 @@
+import json
 import pathlib
 import subprocess
 import sys
@@ -37,6 +38,17 @@ class Cases(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         self.assertTrue(result.stderr.strip())
         self.assertEqual(result.stdout.strip(), '')
+
+    def test_json_lines(self):
+        args = ['--jsonl', '-0', '1']
+        result = subprocess.run(
+            [sys.executable, SCRIPT, *args], input='2049\tfoo\nbar\x001\tb\x00',
+            capture_output=True, text=True, timeout=5,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = [json.loads(line) for line in result.stdout.splitlines()]
+        expected = [{'path': 'foo\nbar', 'size_kib': 2049}]
+        self.assertEqual(rows, expected)
 
     def test_examples(self):
         self.check(['1'], '1024\ta b\n8\tz', '1.00 MiB  a b')
